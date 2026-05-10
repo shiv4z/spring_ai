@@ -1,0 +1,49 @@
+spring:
+  application:
+    name: chat_bot
+    
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  ai:
+    ollama:
+      base-url: ${OLLAMA_BASE_URL}
+      chat:
+        options:
+          model: ${OLLAMA_CHAT_MODEL:mistral}
+          temperature: 0.2
+          num-predict: 300
+      embedding:
+        options:
+          model: ${OLLAMA_EMBEDDING_MODEL:all-minilm}
+
+    vectorstore:
+      pgvector:
+        initialize-schema: false
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+app:
+  ingestion:
+    chunk-size: 500
+    chunk-overlap: 50
+    batch-size: 20
+  chat:
+    top-k: 5
+
+logging:
+  level:
+    com.chat.bot: INFO
+    org.springframework: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"

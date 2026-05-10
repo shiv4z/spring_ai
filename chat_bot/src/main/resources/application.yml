@@ -1,0 +1,59 @@
+spring:
+  application:
+    name: chat_bot
+    
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ragdb
+    username: postgres
+    password: postgres
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 2
+      connection-timeout: 30000
+
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: mistral
+          temperature: 0.2
+          num-predict: 300
+      embedding:
+        options:
+          model: all-minilm
+
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+app:
+  ingestion:
+    chunk-size: 500
+    chunk-overlap: 50
+    batch-size: 20
+  chat:
+    top-k: 5
+
+logging:
+  level:
+    com.chat.bot: DEBUG
+    org.springframework: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+
