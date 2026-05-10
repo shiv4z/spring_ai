@@ -40,7 +40,7 @@ public class RagIngestionServiceImpl implements RagIngestionService {
 	@Value("${app.ingestion.batch-size:20}")
 	private int batchSize;
 
-	@Async
+	@Async("taskExecutor")
 	@Override
 	public void ingest(MultipartFile file) {
 		long startTime = System.currentTimeMillis();
