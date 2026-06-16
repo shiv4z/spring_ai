@@ -135,3 +135,64 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ## License
 
 [Your License Here]
+
+
+## Database Integration
+
+The chatbot now supports **hybrid querying** - answering questions from both uploaded documents and database tables.
+
+### Single Endpoint for Everything
+
+**Use `/api/chat/query` for all questions** - it automatically routes to the right service:
+
+```bash
+# Database query (auto-detected)
+POST /api/chat/query
+{"question": "How many plans are created?"}
+→ Routes to Database
+
+# Document query (auto-detected)  
+POST /api/chat/query
+{"question": "What does the document say?"}
+→ Routes to RAG
+```
+
+### Query Types
+
+**Database Queries** (detected by keywords):
+```bash
+POST /api/chat/query
+{
+  "question": "How many plans are created?"
+}
+```
+Response: `"No plans have been created yet."`
+
+**Document Queries** (everything else):
+```bash
+POST /api/chat/query
+{
+  "question": "What is mentioned in the uploaded document?"
+}
+```
+Response: `"According to the document..."`
+
+### How It Works
+
+The system detects database keywords:
+- "how many", "count", "total", "number of"
+- "plan", "project", "created", "active"
+- "financial year", "state", "local body"
+
+**2+ keywords matched** → Database query  
+**Fewer than 2 keywords** → RAG query
+
+See [DATABASE_INTEGRATION.md](DATABASE_INTEGRATION.md) for detailed documentation.
+See [USAGE_EXAMPLES.md](USAGE_EXAMPLES.md) for more examples.
+
+## Supported Tables
+
+Currently integrated:
+- `atmanirbhar.plan` - Plan/project management
+
+To add more tables, see the Database Integration guide.

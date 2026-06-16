@@ -13,9 +13,7 @@ import org.springframework.stereotype.Service;
 import com.chat.bot.service.RagChatService;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class RagChatServiceImpl implements RagChatService {
@@ -28,18 +26,12 @@ public class RagChatServiceImpl implements RagChatService {
 
 	@Override
 	public String ask(String question) {
-		log.info("Processing question: {}", question);
-
-		SearchRequest searchRequest = SearchRequest.builder()
-				.topK(topK)
-				.build();
+		SearchRequest searchRequest = SearchRequest.defaults().withTopK(topK);
 
 		List<Document> documents = vectorStore.similaritySearch(searchRequest);
 
-		log.debug("Found {} relevant documents", documents.size());
-
 		String context = documents.stream()
-				.map(Document::getText)
+				.map(Document::getContent)
 				.collect(Collectors.joining("\n\n"));
 
 		String prompt = """
@@ -55,9 +47,6 @@ public class RagChatServiceImpl implements RagChatService {
 
 		ChatClient chatClient = builder.build();
 
-		String response = chatClient.prompt().user(prompt).call().content();
-
-		log.info("Generated response for question");
-		return response;
+		return chatClient.prompt().user(prompt).call().content();
 	}
 }

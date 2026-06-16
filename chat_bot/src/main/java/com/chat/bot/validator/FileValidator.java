@@ -8,9 +8,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.chat.bot.exception.InvalidFileException;
 
-import lombok.extern.slf4j.Slf4j;
-
-@Slf4j
 @Component
 public class FileValidator {
 
@@ -27,7 +24,6 @@ public class FileValidator {
 
         String contentType = file.getContentType();
         if (contentType == null || !ALLOWED_CONTENT_TYPES.contains(contentType)) {
-            log.warn("Invalid file type attempted: {}", contentType);
             throw new InvalidFileException("Only PDF files are allowed");
         }
 
@@ -39,7 +35,5 @@ public class FileValidator {
         if (originalFilename == null || !originalFilename.toLowerCase().endsWith(".pdf")) {
             throw new InvalidFileException("File must have .pdf extension");
         }
-
-        log.debug("File validation passed for: {}", originalFilename);
     }
 }

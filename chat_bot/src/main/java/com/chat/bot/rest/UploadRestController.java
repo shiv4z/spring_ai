@@ -16,9 +16,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 @RestController
 @RequestMapping("/api/document")
 @RequiredArgsConstructor
@@ -33,8 +31,6 @@ public class UploadRestController {
 	@ApiResponse(responseCode = "202", description = "Document accepted for processing")
 	@ApiResponse(responseCode = "400", description = "Invalid file")
 	public ResponseEntity<UploadResponse> uploadDocument(@RequestParam("file") MultipartFile file) {
-		log.info("Received upload request for file: {}", file.getOriginalFilename());
-
 		fileValidator.validateFile(file);
 
 		ingestionService.ingest(file);
@@ -46,7 +42,6 @@ public class UploadRestController {
 				"PROCESSING"
 		);
 
-		log.info("File {} accepted for processing", file.getOriginalFilename());
 		return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
 	}
 }
